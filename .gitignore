@@ -4,6 +4,16 @@ target/
 *.jar
 *.war
 
+# Eclipse
+.metadata/
+bin/
+*.classpath
+*.classpath.backup
+*.factorypath
+*.project
+.settings/
+*.iml
+
 # Node
 node_modules/
 dist/
@@ -11,7 +21,6 @@ dist/
 
 # IDE
 .idea/
-*.iml
 .vscode/
 
 # Logs
@@ -20,3 +29,7 @@ logs/
 
 # OS
 .DS_Store
+
+# Backup files
+*.backup
+pom.xml.backup

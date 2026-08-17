@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<libraryInfos>
-    <libraryInfo home="/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home" version="21.0.10"/>
-    <libraryInfo home="/opt/homebrew/Cellar/openjdk@11/11.0.30/libexec/openjdk.jdk/Contents/Home" version="11.0.30"/>
-    <libraryInfo home="/Users/nidhi/Library/Java/JavaVirtualMachines/openjdk-24.0.1/Contents/Home" version="24.0.1"/>
-    <libraryInfo home="/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home" version="25.0.1"/>
-    <libraryInfo home="/Library/Java/JavaVirtualMachines/jdk-24.jdk/Contents/Home" version="24.0.2"/>
-    <libraryInfo home="/Users/nidhi/Library/Java/JavaVirtualMachines/ms-17.0.15/Contents/Home" version="17.0.15"/>
-</libraryInfos>
