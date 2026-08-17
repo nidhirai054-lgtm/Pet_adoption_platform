@@ -1,10 +1,16 @@
 # 🐾 Pet Adoption Platform
 
-An enterprise-grade Java Full Stack microservices application for managing pet adoptions.
+![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.0-brightgreen?logo=springboot)
+![React](https://img.shields.io/badge/React-18-blue?logo=react)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-blue?logo=mysql)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
+An enterprise-grade **Java Full Stack microservices** application for managing pet adoptions — built with Spring Boot, Spring Cloud, React, and MySQL.
 
 ---
 
-## Architecture Overview
+## 📐 Architecture
 
 ```
 Frontend (React + Vite)
@@ -12,7 +18,7 @@ Frontend (React + Vite)
 API Gateway (Spring Cloud Gateway) :8080
         ↓
 ┌─────────────────────────────────────────────┐
-│              Eureka Service Registry :8761   │
+│         Eureka Service Registry :8761        │
 └─────────────────────────────────────────────┘
         ↓ (Load Balanced via Eureka)
 ┌──────────────┬──────────────┬───────────────┐
@@ -28,7 +34,7 @@ API Gateway (Spring Cloud Gateway) :8080
 
 ---
 
-## Tech Stack
+## 🛠️ Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
@@ -44,7 +50,7 @@ API Gateway (Spring Cloud Gateway) :8080
 
 ---
 
-## Services
+## 📦 Services
 
 | Service | Port | Description |
 |---------|------|-------------|
@@ -60,7 +66,33 @@ API Gateway (Spring Cloud Gateway) :8080
 
 ---
 
-## Prerequisites
+## 📁 Project Structure
+
+```
+Pet_adoption_platform/
+├── api-gateway/
+├── auth-service/
+├── adoption-service/
+├── billing-service/
+├── notification-service/
+├── pet-service/
+├── shelter-service/
+├── service-registry/
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   └── pages/
+├── data-population/
+├── pom.xml
+└── run.sh
+```
+
+---
+
+## ✅ Prerequisites
 
 - Java 21
 - Maven 3.8+
@@ -70,11 +102,11 @@ API Gateway (Spring Cloud Gateway) :8080
 
 ---
 
-## Setup Guide
+## 🚀 Setup Guide
 
 ### 1. Clone the Repository
 ```bash
-git clone <repo-url>
+git clone https://github.com/nidhirai054-lgtm/Pet_adoption_platform.git
 cd Pet_adoption_platform
 ```
 
@@ -87,20 +119,20 @@ sudo /usr/local/mysql/support-files/mysql.server start
 mysql -u root -proot123 -h 127.0.0.1 -P 3306
 ```
 
-### 3. Configure Email (for Notification Service)
+### 3. Configure Email (Notification Service)
 Edit `notification-service/src/main/resources/application.properties`:
 ```properties
 spring.mail.username=your-email@gmail.com
 spring.mail.password=your-app-password
 ```
-> Use a Gmail App Password (not your regular password). Enable 2FA and generate an App Password from Google Account settings.
+> Use a Gmail App Password — enable 2FA and generate one from Google Account settings.
 
 ### 4. Configure AI Chatbot (Optional)
 Create `frontend/.env`:
 ```
 VITE_OPENAI_API_KEY=your-openai-api-key
 ```
-> Without this, the chatbot will still work using built-in FAQ responses.
+> Without this, the chatbot falls back to built-in FAQ responses.
 
 ### 5. Start All Services
 ```bash
@@ -115,7 +147,7 @@ chmod +x run.sh
 
 ---
 
-## Access URLs
+## 🌐 Access URLs
 
 | URL | Description |
 |-----|-------------|
@@ -131,7 +163,7 @@ chmod +x run.sh
 
 ---
 
-## Roles & Permissions
+## 🔐 Roles & Permissions
 
 | Feature | ADMIN | SHELTER_STAFF | ADOPTER |
 |---------|-------|---------------|---------|
@@ -140,7 +172,7 @@ chmod +x run.sh
 | Submit Adoption Request | ✅ | ✅ | ✅ |
 | Approve/Reject Adoptions | ✅ | ✅ | ❌ |
 
-### Create Admin User
+### Promote a User to Admin
 ```sql
 mysql -u root -proot123 -h 127.0.0.1 -P 3306 -e "
 USE pet_auth_db;
@@ -150,42 +182,40 @@ UPDATE users SET role = 'ADMIN' WHERE username = 'your_username';
 
 ---
 
-## API Documentation
+## 📡 API Reference
 
 All services expose Swagger UI at `/swagger-ui.html`.
 
-### Key Endpoints
+**Auth** (`/api/auth`)
+- `POST /api/auth/register` — Register new user
+- `POST /api/auth/login` — Login and get JWT
 
-**Auth Service** (`/api/auth`)
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login and get JWT
+**Pets** (`/api/pets`)
+- `GET /api/pets?species=dog&status=AVAILABLE&page=0&size=10` — List pets with filters
+- `POST /api/pets` — Create pet _(ADMIN / SHELTER_STAFF)_
+- `GET /api/pets/{id}/health-records` — Get health records
 
-**Pet Service** (`/api/pets`)
-- `GET /api/pets?species=dog&status=AVAILABLE&page=0&size=10` - Get pets with filters
-- `POST /api/pets` - Create pet (ADMIN/SHELTER_STAFF)
-- `GET /api/pets/{id}/health-records` - Get health records
+**Shelters** (`/api/shelters`)
+- `GET /api/shelters?city=Mumbai&page=0&size=10` — List shelters with filters
+- `POST /api/shelters` — Create shelter
 
-**Shelter Service** (`/api/shelters`)
-- `GET /api/shelters?city=Mumbai&page=0&size=10` - Get shelters with filters
-- `POST /api/shelters` - Create shelter
+**Adoptions** (`/api/adoptions`)
+- `POST /api/adoptions` — Submit adoption request
+- `PATCH /api/adoptions/{id}/status?status=APPROVED` — Update status
 
-**Adoption Service** (`/api/adoptions`)
-- `POST /api/adoptions` - Submit adoption request
-- `PATCH /api/adoptions/{id}/status?status=APPROVED` - Update status
+**Billing** (`/api/payments`)
+- `POST /api/payments` — Create payment
+- `PUT /api/payments/{id}/status` — Update payment status
 
-**Billing Service** (`/api/payments`)
-- `POST /api/payments` - Create payment
-- `PUT /api/payments/{id}/status` - Update payment status
-
-**Notification Service** (`/api/notifications`)
-- `POST /api/notifications/email/welcome` - Send welcome email
-- `POST /api/notifications/otp/generate` - Generate & send OTP
-- `POST /api/notifications/otp/verify` - Verify OTP
-- `POST /api/notifications/email/adoption-status` - Send adoption update email
+**Notifications** (`/api/notifications`)
+- `POST /api/notifications/email/welcome` — Send welcome email
+- `POST /api/notifications/otp/generate` — Generate & send OTP
+- `POST /api/notifications/otp/verify` — Verify OTP
+- `POST /api/notifications/email/adoption-status` — Send adoption status email
 
 ---
 
-## Enterprise Features
+## ⚙️ Enterprise Features
 
 | Feature | Implementation |
 |---------|---------------|
@@ -206,7 +236,7 @@ All services expose Swagger UI at `/swagger-ui.html`.
 
 ---
 
-## Database Schema
+## 🗄️ Database Schema
 
 Databases are auto-created by Spring Boot JPA (`ddl-auto=update`):
 
@@ -218,3 +248,9 @@ Databases are auto-created by Spring Boot JPA (`ddl-auto=update`):
 | pet_adoption_db | adoption-service |
 | pet_billing_db | billing-service |
 | pet_notification_db | notification-service |
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
