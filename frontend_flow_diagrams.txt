@@ -1,0 +1,323 @@
+FRONTEND FLOW DIAGRAMS - SIMPLE & CLEAR
+=============================================
+
+1. OVERALL SYSTEM ARCHITECTURE
+==============================
+
+Browser (React App)
+        |
+        | HTTP Requests
+        |
+API Gateway (Port 8080)
+        |
+        | Routes to services
+        |
+    ┌───┴───┬───────┬───────┬───────┐
+    |       |       |       |       |
+Auth-   Pet-    Shelter- Adoption- Billing-
+Service Service Service  Service   Service
+8081    8083    8084     8082      8085
+
+
+2. USER LOGIN FLOW (Step by Step)
+==================================
+
+Step 1: User Types Username/Password
+        ↓
+Step 2: Frontend sends to /api/auth/login
+        ↓
+Step 3: API Gateway forwards to Auth Service
+        ↓
+Step 4: Auth Service validates credentials
+        ↓
+Step 5: Auth Service creates JWT token
+        ↓
+Step 6: Response back to Frontend with:
+        - JWT token
+        - Username
+        - User role (ADMIN/SHELTER_STAFF/ADOPTER)
+        ↓
+Step 7: Frontend stores in localStorage:
+        - token: "eyJhbGciOiJIUzI1NiI..."
+        - username: "john_doe"
+        - role: "ADOPTER"
+        ↓
+Step 8: Frontend updates React state
+        ↓
+Step 9: User redirected to Dashboard
+
+
+3. WHY STORE IN LOCALSTORAGE?
+=============================
+
+Problem: What happens when user refreshes page?
+Solution: localStorage keeps data even after refresh
+
+Without localStorage:
+User Login → Use App → Refresh Page → LOGGED OUT! (Bad!)
+
+With localStorage:
+User Login → Use App → Refresh Page → Still Logged In! (Good!)
+
+localStorage vs other options:
+- Cookies: Can be stolen, sent automatically
+- sessionStorage: Lost when tab closes
+- localStorage: Perfect for JWT tokens
+
+
+4. DOUBLE SECURITY - WHY?
+==========================
+
+Frontend Check (First Layer):
+Purpose: Good User Experience
+- Shows/hides buttons based on role
+- Prevents unnecessary API calls
+- Fast response (no server needed)
+- BUT: Can be bypassed by hackers
+
+API Gateway Check (Second Layer):
+Purpose: Real Security
+- Validates JWT signature
+- Checks if token expired
+- Cannot be bypassed
+- Cryptographically secure
+
+Think of it like:
+Frontend = Security Guard (visual check)
+API Gateway = Metal Detector (real security)
+
+
+5. EVERY API REQUEST FLOW
+==========================
+
+User clicks "View Pets"
+        ↓
+Frontend checks: Is user logged in?
+        ↓ (Yes)
+Frontend checks: Does user have permission?
+        ↓ (Yes)
+Frontend gets token from localStorage
+        ↓
+Frontend adds token to HTTP header:
+Authorization: Bearer eyJhbGciOiJIUzI1NiI...
+        ↓
+Request sent to API Gateway
+        ↓
+API Gateway validates JWT token
+        ↓ (Valid)
+API Gateway forwards to Pet Service
+        ↓
+Pet Service returns pet data
+        ↓
+Frontend displays pets to user
+
+
+6. USER ROLES & PERMISSIONS
+============================
+
+ADMIN (Can do everything):
+✓ View all pets, shelters, adoptions
+✓ Create/Edit pets, shelters
+✓ Approve/Reject adoptions
+
+SHELTER_STAFF (Can manage their shelter):
+✓ View all pets, shelters, adoptions
+✓ Create/Edit pets in their shelter
+✓ Process adoptions for their pets
+✗ Cannot edit other shelters
+
+ADOPTER (Basic user):
+✓ View pets, shelters
+✓ Create adoption applications
+✓ View their own adoptions
+✗ Cannot create/edit pets or shelters
+✗ Cannot approve adoptions
+
+
+7. FRONTEND FOLDER STRUCTURE
+=============================
+
+src/
+├── api/                    (Talk to backend)
+│   ├── authApi.js         (Login/Register)
+│   ├── petApi.js          (Pet operations)
+│   ├── shelterApi.js      (Shelter operations)
+│   └── axiosInstance.js   (HTTP client setup)
+│
+├── components/            (Reusable UI pieces)
+│   ├── Navbar.jsx        (Top navigation)
+│   ├── ProtectedRoute.jsx (Security wrapper)
+│   └── StatusBadge.jsx   (Status display)
+│
+├── context/               (Global state)
+│   └── AuthContext.jsx   (User login state)
+│
+├── pages/                 (Full page components)
+│   ├── auth/             (Login/Register pages)
+│   ├── pets/             (Pet-related pages)
+│   ├── shelters/         (Shelter-related pages)
+│   └── adoptions/        (Adoption-related pages)
+│
+└── App.jsx               (Main app with routes)
+
+
+8. HOW FRONTEND CONNECTS TO BACKEND
+====================================
+
+Frontend URL → Backend Service
+/api/auth/*   → Auth Service (Port 8081)
+/api/pets/*   → Pet Service (Port 8083)
+/api/shelters/* → Shelter Service (Port 8084)
+/api/adoptions/* → Adoption Service (Port 8082)
+
+All requests go through API Gateway (Port 8080) first!
+
+
+9. REACT CONTEXT EXPLAINED
+===========================
+
+Problem: How to share user info across all components?
+
+Bad Solution: Pass user data through every component
+Parent → Child → Grandchild → Great-grandchild (Messy!)
+
+Good Solution: React Context (Global state)
+AuthContext provides user data to ANY component that needs it
+
+AuthContext contains:
+- user: {token, username, role} or null
+- login: function to log in
+- logout: function to log out
+- loading: true/false (checking if user is logged in)
+
+
+10. PROTECTED ROUTES EXPLAINED
+===============================
+
+Problem: How to prevent unauthorized access?
+
+Solution: ProtectedRoute component wraps pages
+
+Example:
+<ProtectedRoute roles={['ADMIN', 'SHELTER_STAFF']}>
+  <PetFormPage />
+</ProtectedRoute>
+
+ProtectedRoute checks:
+1. Is user logged in? If no → redirect to login
+2. Does user have required role? If no → redirect to unauthorized
+3. If both yes → show the page
+
+This happens BEFORE the page loads!
+
+
+11. AXIOS INTERCEPTORS EXPLAINED
+=================================
+
+Problem: Every API call needs JWT token in header
+
+Bad Solution: Manually add token to every request
+fetch('/api/pets', {
+  headers: { Authorization: `Bearer ${token}` }
+})
+
+Good Solution: Axios interceptor adds token automatically
+
+Interceptor = Middleware that runs before every request
+- Gets token from localStorage
+- Adds to Authorization header
+- Sends request
+
+Also handles responses:
+- If 401 error (token expired) → auto logout
+
+
+12. COMPLETE USER JOURNEY EXAMPLE
+==================================
+
+Scenario: User wants to adopt a pet
+
+1. User opens website
+   → No token found → Redirected to Login
+
+2. User enters credentials
+   → Frontend calls /api/auth/login
+   → Gets JWT token back
+   → Stores in localStorage
+   → Redirected to Dashboard
+
+3. User clicks "View Pets"
+   → ProtectedRoute checks: logged in? ✓
+   → ProtectedRoute checks: has permission? ✓
+   → Shows Pet List Page
+
+4. Pet List Page loads
+   → Calls /api/pets
+   → Axios adds token to header automatically
+   → API Gateway validates token
+   → Pet Service returns data
+   → Frontend displays pets
+
+5. User clicks on a pet
+   → Shows Pet Detail Page
+   → User sees "Adopt" button (role = ADOPTER)
+
+6. User clicks "Adopt"
+   → Shows Adoption Form
+   → User fills form
+   → Frontend calls /api/adoptions
+   → Creates adoption application
+
+This entire flow is secured at every step!
+
+
+13. ERROR HANDLING
+==================
+
+What if token expires while using app?
+
+1. User makes API request
+2. API Gateway checks token → EXPIRED!
+3. API Gateway returns 401 error
+4. Axios response interceptor catches 401
+5. Automatically clears localStorage
+6. Redirects user to login page
+7. User must log in again
+
+This prevents security issues with expired tokens!
+
+
+14. WHY THIS ARCHITECTURE?
+==========================
+
+Benefits:
+✓ Secure (JWT + role-based access)
+✓ Fast (localStorage persistence)
+✓ User-friendly (automatic token handling)
+✓ Scalable (microservices architecture)
+✓ Maintainable (clear separation of concerns)
+
+Real-world comparison:
+- Like a hotel key card system
+- Frontend = Room key (shows your access level)
+- API Gateway = Key card reader (validates access)
+- Microservices = Different hotel areas (pool, gym, etc.)
+- localStorage = Keeping key card in wallet (persistent)
+
+
+15. PRESENTATION TIPS
+=====================
+
+Start with:
+1. "I built a React frontend that securely connects to 7 microservices"
+2. Show the login flow first
+3. Explain the security layers
+4. Demonstrate role-based access
+5. Show how data flows from frontend to backend
+6. Highlight the user experience benefits
+
+Key points to emphasize:
+- Security (JWT + role-based)
+- User experience (localStorage persistence)
+- Architecture (microservices integration)
+- Code quality (React best practices)
